@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Install native test dependencies
-        run: pacman -Syu --noconfirm --needed git gcc lua quickshell python pyside6 qt6-5compat
+        run: pacman -Syu --noconfirm --needed git gcc jq lua quickshell python pyside6 qt6-5compat
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
