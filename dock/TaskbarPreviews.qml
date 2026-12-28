@@ -56,6 +56,66 @@ PopupCard {
           border.width: 1
           border.color: Qt.alpha(OrbitTheme.Color.popups.text, cardMouse.containsMouse ? 0.28 : 0.09)
 
+          // Follow the card, not a compositor focus change. The task model is
+          // rebuilt every second, so pin identity rather than the JS wrapper.
+          readonly property string windowKey: window ? root.taskbar.safeAddress(window.address) + ":" + root.taskbar.previewIdentity(window) : ""
+          property string enteredKey: ""
+          readonly property bool previewable: !!window && (!!window.wayland || useSnapshot) && client?.workspace?.name !== "codex-background"
+          readonly property bool peeking: root.open && root.containsMouse && tileHover.hovered && root.windows.length > 1 && !!root.popupScreen && previewable && enteredKey !== "" && enteredKey === windowKey
+          onWindowKeyChanged: enteredKey = ""
+          HoverHandler {
+            id: tileHover
+            onHoveredChanged: card.enteredKey = hovered ? card.windowKey : ""
+          }
+
+          // The normal top layer leaves the bar and its popup above the
+          // preview. An empty input region keeps the real window in charge.
+          LazyLoader {
+            active: card.peeking
+            PanelWindow {
+              id: peek
+              screen: root.popupScreen
+              anchors {
+                top: true
+                bottom: true
+                left: true
+                right: true
+              }
+              exclusionMode: ExclusionMode.Normal
+              mask: Region {}
+              color: "transparent"
+              WlrLayershell.namespace: "orbit-taskbar-peek"
+              WlrLayershell.layer: WlrLayer.Top
+              WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+              Rectangle {
+                anchors.fill: parent
+                color: "#101014"
+                visible: livePeek.hasContent || stillPeek.status === Image.Ready
+              }
+              Image {
+                id: stillPeek
+                anchors.fill: parent
+                visible: !livePeek.hasContent
+                source: card.useSnapshot ? card.snapshot.capture.url : ""
+                fillMode: Image.PreserveAspectFit
+                cache: false
+              }
+              ScreencopyView {
+                id: livePeek
+                anchors.centerIn: parent
+                readonly property real fitScale: sourceSize.width > 0 && sourceSize.height > 0 ? Math.min(peek.width / sourceSize.width, peek.height / sourceSize.height) : 1
+                width: sourceSize.width * fitScale
+                height: sourceSize.height * fitScale
+                captureSource: card.peeking && !card.useSnapshot ? card.window?.wayland ?? null : null
+                constraintSize: Qt.size(Math.max(1, peek.width), Math.max(1, peek.height))
+                paintCursor: false
+                live: card.peeking && !card.useSnapshot
+                opacity: hasContent ? 1 : 0
+              }
+            }
+          }
+
           MouseArea {
             id: cardMouse
             anchors.fill: parent

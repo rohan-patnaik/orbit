@@ -195,6 +195,12 @@ icons, supports hover previews, pin/unpin and drag ordering, and minimizes or
 restores an application. Running and minimized windows from normal workspaces
 on connected displays remain available; utility/special windows stay excluded.
 
+Hover over a grouped app and move across its thumbnails to see each window
+at full size on the dock’s display. Move off the thumbnail to return to the
+original view. Only a click switches windows. Hover leaves keyboard focus and
+Alt+Tab order alone. The large view uses the same live or saved image as
+the thumbnail. If neither is available, the desktop stays visible.
+
 Place it once after installing/enabling Orbit:
 
 ```bash
